@@ -1,0 +1,209 @@
+:root {
+    --military-green: #1a472a;
+    --military-dark: #0d2818;
+    --military-gold: #c4a747;
+    --military-gray: #4a4a4a;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%);
+    min-height: 100vh;
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%);
+}
+
+.bg-dark-green {
+    background-color: var(--military-green) !important;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255,255,255,0.9);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: var(--military-gold);
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: #2c3e2f !important;
+}
+
+.sidebar .nav-link {
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--military-gold);
+}
+
+.sidebar .nav-link i {
+    margin-right: 10px;
+    width: 20px;
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: none;
+    margin-bottom: 20px;
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    background-color: var(--military-green);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: bold;
+}
+
+.btn-military {
+    background-color: var(--military-green);
+    border-color: var(--military-green);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-military:hover {
+    background-color: var(--military-dark);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.stat-card {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--military-green), var(--military-dark));
+    color: white;
+    border-radius: 10px;
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    margin: 10px 0;
+}
+
+.stat-card i {
+    font-size: 2rem;
+}
+
+.table-responsive {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.table thead th {
+    background-color: var(--military-green);
+    color: white;
+    border: none;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.fc {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.fc-event {
+    background-color: var(--military-green);
+    border: none;
+    cursor: pointer;
+}
+
+.progress {
+    height: 10px;
+    border-radius: 5px;
+}
+
+.progress-bar {
+    background-color: var(--military-green);
+}
+
+.text-military {
+    color: var(--military-green) !important;
+}
+
+.bg-military {
+    background-color: var(--military-green) !important;
+}
+
+.bg-military-dark {
+    background-color: #2c3e2f !important;
+    min-height: 100vh;
+}
+
+.border-military {
+    border-color: var(--military-green) !important;
+}
+
+.form-control:focus {
+    border-color: var(--military-green);
+    box-shadow: 0 0 0 0.2rem rgba(26, 71, 42, 0.25);
+}
+
+.form-select:focus {
+    border-color: var(--military-green);
+    box-shadow: 0 0 0 0.2rem rgba(26, 71, 42, 0.25);
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--military-green);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        height: auto;
+    }
+    
+    .stat-card h3 {
+        font-size: 1.5rem;
+    }
+    
+    .hero-section {
+        min-height: auto;
+        padding: 2rem 0;
+    }
+    
+    .card {
+        margin-bottom: 15px;
+    }
+}

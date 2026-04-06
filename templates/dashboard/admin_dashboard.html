@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Welcome, {{ user.full_name }}!</h2>
+        <p class="text-muted">System Administrator Dashboard</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <h3>{{ total_users }}</h3>
+            <p>Total Users</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-chalkboard-user"></i>
+            <h3>{{ total_trainers }}</h3>
+            <p>Trainers</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-user-graduate"></i>
+            <h3>{{ total_trainees }}</h3>
+            <p>Trainees</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-calendar"></i>
+            <h3>{{ total_trainings }}</h3>
+            <p>Trainings</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-week"></i> Recent Training Sessions
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>Title</th><th>Date</th><th>Location</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for training in recent_trainings %}
+                            <tr>
+                                <td>{{ training.title }}</td>
+                                <td>{{ training.date }}</td>
+                                <td>{{ training.location }}</td>
+                                <td><span class="badge bg-success">{{ training.status }}</span></td>
+                                <td><a href="{{ url_for('training_details', training_id=training._id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center">No trainings scheduled</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> System Overview
+            </div>
+            <div class="card-body">
+                <canvas id="systemChart"></canvas>
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('manage_users') }}" class="btn btn-military">Manage Users</a>
+                    <a href="{{ url_for('resource_inventory') }}" class="btn btn-outline-primary">Manage Resources</a>
+                    <a href="{{ url_for('generate_reports') }}" class="btn btn-outline-primary">Generate Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('systemChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Trainers', 'Trainees', 'Trainings', 'Resources'],
+            datasets: [{
+                data: [{{ total_trainers }}, {{ total_trainees }}, {{ total_trainings }}, {{ total_resources }}],
+                backgroundColor: ['#1a472a', '#2e7d32', '#4caf50', '#81c784']
+            }]
+        },
+        options: { responsive: true }
+    });
+</script>
+{% endblock %}

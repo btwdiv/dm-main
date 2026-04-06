@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{{ training.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>{{ training.title }}</h3>
+                <span class="badge bg-{% if training.status == 'scheduled' %}success{% elif training.status == 'ongoing' %}warning{% elif training.status == 'completed' %}info{% else %}danger{% endif %}">
+                    {{ training.status|upper }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ training.description }}</p>
+                
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong><i class="fas fa-calendar"></i> Date:</strong> {{ training.date }}</p>
+                        <p><strong><i class="fas fa-clock"></i> Time:</strong> {{ training.time }}</p>
+                        <p><strong><i class="fas fa-hourglass-half"></i> Duration:</strong> {{ training.duration }} minutes</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="fas fa-map-marker-alt"></i> Location:</strong> {{ training.location }}</p>
+                        <p><strong><i class="fas fa-users"></i> Participants:</strong> {{ training.enrolled_trainees|length }}/{{ training.max_participants }}</p>
+                        <p><strong><i class="fas fa-chalkboard-user"></i> Trainer:</strong> {{ trainer.full_name if trainer else 'Not assigned' }}</p>
+                    </div>
+                </div>
+                
+                {% if session.user_role == 'trainee' and not is_enrolled and training.enrolled_trainees|length < training.max_participants and training.status == 'scheduled' %}
+                <div class="alert alert-info">
+                    <a href="{{ url_for('enroll_training', training_id=training._id) }}" class="btn btn-success">Enroll in this Training</a>
+                </div>
+                {% endif %}
+                
+                {% if session.user_role in ['admin', 'trainer'] %}
+                <div class="mt-3">
+                    <a href="{{ url_for('edit_training', training_id=training._id) }}" class="btn btn-warning">Edit Training</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if session.user_role in ['admin', 'trainer'] %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-user-check"></i> Mark Attendance
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Trainee</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for trainee in enrolled %}
+                            <tr>
+                                <td>{{ trainee.full_name }}</td>
+                                <td id="status-{{ trainee._id }}">Not marked</td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="markAttendance('{{ trainee._id }}', true)">Present</button>
+                                    <button class="btn btn-sm btn-danger" onclick="markAttendance('{{ trainee._id }}', false)">Absent</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-users"></i> Enrolled Trainees
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for trainee in enrolled %}
+                    <li class="list-group-item">{{ trainee.full_name }}</li>
+                    {% else %}
+                    <li class="list-group-item text-muted">No trainees enrolled yet</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-box"></i> Resources Needed
+            </div>
+            <div class="card-body">
+                <p>No resources booked yet.</p>
+                {% if session.user_role in ['admin', 'trainer'] %}
+                <a href="{{ url_for('resource_inventory') }}" class="btn btn-sm btn-outline-primary">Book Resources</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function markAttendance(traineeId, present) {
+    fetch(`/training/{{ training._id }}/attendance`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `trainee_id=${traineeId}&present=${present}`
+    }).then(response => {
+        if (response.ok) {
+            const statusSpan = document.getElementById(`status-${traineeId}`);
+            statusSpan.innerHTML = present ? '<span class="badge bg-success">Present</span>' : '<span class="badge bg-danger">Absent</span>';
+            alert('Attendance marked successfully!');
+        }
+    });
+}
+</script>
+{% endblock %}

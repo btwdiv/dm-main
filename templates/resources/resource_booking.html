@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Book Resource{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-check"></i> Book Resource: {{ resource.name }}
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Resource Details:</strong><br>
+                    Type: {{ resource.type|capitalize }}<br>
+                    Available: {{ resource.available_quantity }}/{{ resource.quantity }}<br>
+                    Condition: {{ resource.condition|capitalize }}
+                </div>
+                
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="training_id" class="form-label">Select Training Session</label>
+                        <select name="training_id" class="form-select" required>
+                            <option value="">Choose training session...</option>
+                            {% for training in trainings %}
+                            <option value="{{ training._id }}">{{ training.title }} - {{ training.date }} at {{ training.time }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="date" class="form-label">Date *</label>
+                            {{ form.date(class="form-control", type="date") }}
+                            {% for error in form.date.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="start_time" class="form-label">Start Time *</label>
+                            {{ form.start_time(class="form-control", type="time") }}
+                            {% for error in form.start_time.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="end_time" class="form-label">End Time *</label>
+                            {{ form.end_time(class="form-control", type="time") }}
+                            {% for error in form.end_time.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Quantity *</label>
+                        {{ form.quantity(class="form-control", min="1", max=resource.available_quantity) }}
+                        {% for error in form.quantity.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-military">Confirm Booking</button>
+                        <a href="{{ url_for('resource_inventory') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

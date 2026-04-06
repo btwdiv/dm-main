@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate Trainee{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star"></i> Evaluate Trainee: {{ trainee.full_name }}
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="training_id" class="form-label">Select Training Session</label>
+                        <select name="training_id" class="form-select" required>
+                            <option value="">Choose training session...</option>
+                            {% for training in trainings %}
+                            <option value="{{ training._id }}">{{ training.title }} - {{ training.date }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="score" class="form-label">Overall Score (1-10)</label>
+                        {{ form.score(class="form-control", type="number", step="0.1") }}
+                        {% for error in form.score.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <h5>Skill-specific Scores (Optional)</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="marksmanship">Marksmanship</label>
+                            {{ form.marksmanship(class="form-control", type="number", step="0.1", placeholder="0-10") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="fitness">Fitness</label>
+                            {{ form.fitness(class="form-control", type="number", step="0.1", placeholder="0-10") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="tactics">Tactics</label>
+                            {{ form.tactics(class="form-control", type="number", step="0.1", placeholder="0-10") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="feedback" class="form-label">Feedback / Comments</label>
+                        {{ form.feedback(class="form-control", rows="4", placeholder="Provide detailed feedback on trainee's performance...") }}
+                        {% for error in form.feedback.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-military">Submit Evaluation</button>
+                        <a href="{{ url_for('list_trainees') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

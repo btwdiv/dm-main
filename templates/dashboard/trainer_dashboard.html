@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Trainer Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Welcome, Trainer {{ user.full_name }}!</h2>
+        <p class="text-muted">Manage your training sessions and evaluate trainees</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="fas fa-calendar-check"></i>
+            <h3>{{ trainings|length }}</h3>
+            <p>Total Trainings</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>{{ evaluations|length }}</h3>
+            <p>Evaluations Given</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="fas fa-clock"></i>
+            <h3>{{ upcoming_trainings|length }}</h3>
+            <p>Upcoming Sessions</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-alt"></i> Upcoming Training Sessions
+                <a href="{{ url_for('create_training') }}" class="btn btn-sm btn-light float-end">+ Create New</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>Title</th><th>Date</th><th>Time</th><th>Location</th><th>Enrolled</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for training in upcoming_trainings %}
+                            <tr>
+                                <td>{{ training.title }}</td>
+                                <td>{{ training.date }}</td>
+                                <td>{{ training.time }}</td>
+                                <td>{{ training.location }}</td>
+                                <td>{{ training.enrolled_trainees|length }}/{{ training.max_participants }}</td>
+                                <td>
+                                    <a href="{{ url_for('training_details', training_id=training._id) }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center">No upcoming trainings</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star"></i> Recent Evaluations
+                <a href="{{ url_for('list_trainees') }}" class="btn btn-sm btn-light float-end">Evaluate Trainees</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Trainee</th><th>Score</th><th>Feedback</th><th>Date</th></tr></thead>
+                        <tbody>
+                            {% for eval in evaluations %}
+                            <tr>
+                                <td>{{ eval.trainee_id }}</td>
+                                <td><span class="badge bg-{% if eval.score >= 8 %}success{% elif eval.score >= 6 %}warning{% else %}danger{% endif %}">{{ eval.score }}/10</span></td>
+                                <td>{{ eval.feedback[:50] }}...</td>
+                                <td>{{ eval.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center">No evaluations yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-box"></i> Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_training') }}" class="btn btn-military">Schedule Training</a>
+                    <a href="{{ url_for('list_trainees') }}" class="btn btn-outline-primary">Record Evaluation</a>
+                    <a href="{{ url_for('resource_inventory') }}" class="btn btn-outline-primary">Book Resources</a>
+                    <a href="{{ url_for('training_calendar') }}" class="btn btn-outline-primary">View Calendar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Performance Summary
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const evalData = {{ evaluations|map(attribute='score')|list|tojson }};
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: evalData.map((_, i) => `Eval ${i+1}`),
+            datasets: [{
+                label: 'Average Scores',
+                data: evalData.slice(0, 10),
+                borderColor: '#1a472a',
+                tension: 0.4
+            }]
+        }
+    });
+</script>
+{% endblock %}

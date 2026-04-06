@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Resource Inventory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-boxes"></i> Training Resources Inventory
+        {% if session.user_role == 'admin' %}
+        <a href="{{ url_for('create_resource') }}" class="btn btn-sm btn-light float-end">+ Add Resource</a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <select id="typeFilter" class="form-select">
+                    <option value="all">All Types</option>
+                    {% for type in resource_types %}
+                    <option value="{{ type }}">{{ type|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover" id="resourcesTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Condition</th>
+                        <th>Location</th>
+                        <th>Available</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resource in resources %}
+                    <tr data-type="{{ resource.type }}">
+                        <td>{{ resource.name }}</td>
+                        <td><span class="badge bg-info">{{ resource.type|capitalize }}</span></td>
+                        <td>
+                            <span class="badge bg-{% if resource.condition == 'excellent' %}success{% elif resource.condition == 'good' %}info{% elif resource.condition == 'fair' %}warning{% else %}danger{% endif %}">
+                                {{ resource.condition|capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ resource.location }}</td>
+                        <td>{{ resource.available_quantity }}</td>
+                        <td>{{ resource.quantity }}</td>
+                        <td>
+                            <a href="{{ url_for('book_resource', resource_id=resource._id) }}" class="btn btn-sm btn-success">Book</a>
+                            {% if session.user_role == 'admin' %}
+                            <a href="{{ url_for('edit_resource', resource_id=resource._id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{{ url_for('delete_resource', resource_id=resource._id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this resource?')">Delete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('typeFilter').addEventListener('change', function() {
+        const filter = this.value;
+        const rows = document.querySelectorAll('#resourcesTable tbody tr');
+        rows.forEach(row => {
+            if (filter === 'all' || row.dataset.type === filter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

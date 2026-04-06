@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Training Calendar{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-calendar-alt"></i> Training Schedule Calendar
+        {% if session.user_role in ['admin', 'trainer'] %}
+        <a href="{{ url_for('create_training') }}" class="btn btn-sm btn-light float-end">+ Schedule Training</a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div id="calendar"></div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Upcoming Trainings
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="trainingsTable">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Trainer</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for training in trainings %}
+                            <tr>
+                                <td>{{ training.title }}</td>
+                                <td>{{ training.date }}</td>
+                                <td>{{ training.time }}</td>
+                                <td>{{ training.location }}</td>
+                                <td>{{ training.trainer_id }}</td>
+                                <td>
+                                    <span class="badge bg-{% if training.status == 'scheduled' %}success{% elif training.status == 'ongoing' %}warning{% elif training.status == 'completed' %}info{% else %}danger{% endif %}">
+                                        {{ training.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('training_details', training_id=training._id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: '/api/calendar-events',
+            eventClick: function(info) {
+                window.location.href = '/training/' + info.event.id;
+            },
+            height: 'auto',
+            themeSystem: 'bootstrap5'
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

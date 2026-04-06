@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Create Training Session{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus-circle"></i> Schedule New Training
+            </div>
+            <div class="card-body">
+                <form method="POST" id="trainingForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Training Title *</label>
+                        {{ form.title(class="form-control", placeholder="e.g., Basic Marksmanship Training") }}
+                        {% for error in form.title.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        {{ form.description(class="form-control", rows="3", placeholder="Describe the training content and objectives") }}
+                        {% for error in form.description.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="date" class="form-label">Date *</label>
+                            {{ form.date(class="form-control", type="date") }}
+                            {% for error in form.date.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="time" class="form-label">Time *</label>
+                            {{ form.time(class="form-control", type="time") }}
+                            {% for error in form.time.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="duration" class="form-label">Duration (minutes) *</label>
+                            {{ form.duration(class="form-control", placeholder="120") }}
+                            {% for error in form.duration.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location *</label>
+                            {{ form.location(class="form-control", placeholder="e.g., Range A, Classroom B") }}
+                            {% for error in form.location.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="max_participants" class="form-label">Max Participants *</label>
+                            {{ form.max_participants(class="form-control", placeholder="20") }}
+                            {% for error in form.max_participants.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info" id="availabilityAlert" style="display:none;">
+                        <i class="fas fa-info-circle"></i> Checking availability...
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-military">Create Training Session</button>
+                        <a href="{{ url_for('training_calendar') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dateInput = document.querySelector('#date');
+    const timeInput = document.querySelector('#time');
+    const locationInput = document.querySelector('#location');
+    const alertDiv = document.querySelector('#availabilityAlert');
+    
+    async function checkAvailability() {
+        const date = dateInput.value;
+        const time = timeInput.value;
+        const location = locationInput.value;
+        
+        if (date && time && location) {
+            alertDiv.style.display = 'block';
+            alertDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking availability...';
+            
+            try {
+                const response = await fetch(`/api/check-availability?date=${date}&time=${time}&location=${encodeURIComponent(location)}`);
+                const data = await response.json();
+                
+                if (data.available) {
+                    alertDiv.className = 'alert alert-success';
+                    alertDiv.innerHTML = '<i class="fas fa-check-circle"></i> Trainer and location are available for this time slot!';
+                } else {
+                    alertDiv.className = 'alert alert-danger';
+                    alertDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Conflict detected! Trainer or location is already booked for this time.';
+                }
+            } catch (error) {
+                alertDiv.className = 'alert alert-warning';
+                alertDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Unable to check availability. Please continue or adjust schedule.';
+            }
+        }
+    }
+    
+    dateInput.addEventListener('change', checkAvailability);
+    timeInput.addEventListener('change', checkAvailability);
+    locationInput.addEventListener('change', checkAvailability);
+</script>
+{% endblock %}

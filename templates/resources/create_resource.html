@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{% if resource %}Edit{% else %}Add{% endif %} Resource{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-{% if resource %}edit{% else %}plus-circle{% endif %}"></i>
+                {% if resource %}Edit Resource{% else %}Add New Resource{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Resource Name *</label>
+                        {{ form.name(class="form-control", placeholder="e.g., M4 Carbine, Training Room A") }}
+                        {% for error in form.name.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label">Resource Type *</label>
+                            {{ form.type(class="form-select") }}
+                            {% for error in form.type.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="condition" class="form-label">Condition *</label>
+                            {{ form.condition(class="form-select") }}
+                            {% for error in form.condition.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location *</label>
+                            {{ form.location(class="form-control", placeholder="e.g., Armory A, Building 1") }}
+                            {% for error in form.location.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            {{ form.quantity(class="form-control", placeholder="1") }}
+                            {% for error in form.quantity.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        {{ form.description(class="form-control", rows="3", placeholder="Additional details about this resource...") }}
+                        {% for error in form.description.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-military">
+                            {% if resource %}Update{% else %}Add{% endif %} Resource
+                        </button>
+                        <a href="{{ url_for('resource_inventory') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

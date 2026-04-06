@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Trainee Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Welcome, Trainee {{ user.full_name }}!</h2>
+        <p class="text-muted">Track your performance and manage your training</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>{{ stats.average }}</h3>
+            <p>Average Score</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-trophy"></i>
+            <h3>{{ stats.highest }}</h3>
+            <p>Highest Score</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-calendar-check"></i>
+            <h3>{{ enrolled_trainings|length }}</h3>
+            <p>Trainings Enrolled</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>{{ stats.trend }}{% if stats.trend > 0 %}+{% endif %}</h3>
+            <p>Performance Trend</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-alt"></i> Upcoming Trainings
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Location</th><th>Trainer</th></tr></thead>
+                        <tbody>
+                            {% for training in upcoming_trainings %}
+                            <tr>
+                                <td>{{ training.title }}</td>
+                                <td>{{ training.date }}</td>
+                                <td>{{ training.time }}</td>
+                                <td>{{ training.location }}</td>
+                                <td>{{ training.trainer_id }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center">No upcoming trainings</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('training_calendar') }}" class="btn btn-outline-primary">Browse More Trainings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Performance Progress
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart"></canvas>
+                <hr>
+                <div class="progress mb-2">
+                    <div class="progress-bar progress-bar-custom" data-width="{{ (stats.average / 10 * 100) }}%"></div>
+                </div>
+                <p class="text-center">Overall Performance: {{ stats.average }}/10</p>
+                <a href="{{ url_for('my_performance') }}" class="btn btn-military w-100">View Detailed Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star"></i> Recent Evaluations
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Training</th><th>Score</th><th>Feedback</th><th>Date</th></tr></thead>
+                        <tbody>
+                            {% for eval in evaluations %}
+                            <tr>
+                                <td>{{ eval.training_id }}</td>
+                                <td><span class="badge bg-{% if eval.score >= 8 %}success{% elif eval.score >= 6 %}warning{% else %}danger{% endif %}">{{ eval.score }}/10</span></td>
+                                <td>{{ eval.feedback[:100] }}...</td>
+                                <td>{{ eval.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center">No evaluations yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressBars = document.querySelectorAll('.progress-bar-custom');
+        progressBars.forEach(bar => {
+            const width = bar.getAttribute('data-width');
+            bar.style.width = width;
+        });
+        
+        // Simple approach for chart data
+        const chartData = [{
+            label: 'Your Performance',
+            data: [8, 7, 9, 6, 8, 7, 9, 8, 7, 6], // Sample data - will be replaced by actual data
+            borderColor: '#1a472a',
+            backgroundColor: 'rgba(26, 71, 42, 0.1)',
+            fill: true,
+            tension: 0.4
+        }];
+        
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData[0].data.map((_, i) => `Eval ${i+1}`),
+                datasets: chartData
+            },
+            options: {
+                responsive: true,
+                scales: { y: { min: 0, max: 10 } }
+            }
+        });
+    });
+</script>
+{% endblock %}

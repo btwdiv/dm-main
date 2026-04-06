@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Reports{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Generate Performance Report
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="report_type" class="form-label">Report Type</label>
+                        <select name="report_type" class="form-select" required>
+                            <option value="performance">Performance Summary Report</option>
+                            <option value="attendance">Attendance Report</option>
+                            <option value="resource">Resource Utilization Report</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date_from" class="form-label">From Date</label>
+                        <input type="date" name="date_from" class="form-control">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date_to" class="form-label">To Date</label>
+                        <input type="date" name="date_to" class="form-control">
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-military">
+                            <i class="fas fa-download"></i> Generate Report (CSV)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Performance Summary
+            </div>
+            <div class="card-body">
+                <canvas id="summaryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Placeholder for summary chart
+    const ctx = document.getElementById('summaryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Excellent (8-10)', 'Good (6-7.9)', 'Needs Improvement (4-5.9)', 'Poor (<4)'],
+            datasets: [{
+                label: 'Number of Trainees',
+                data: [12, 8, 5, 2],
+                backgroundColor: '#1a472a'
+            }]
+        }
+    });
+</script>
+{% endblock %}

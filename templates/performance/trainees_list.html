@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Trainees{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-users"></i> All Trainees
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="traineesTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Avg Score</th>
+                        <th>Evaluations</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trainee in trainees %}
+                    <tr>
+                        <td>{{ trainee.full_name }}</td>
+                        <td>{{ trainee.username }}</td>
+                        <td>{{ trainee.email }}</td>
+                        <td>
+                            <span class="badge bg-{% if trainee.average_score >= 8 %}success{% elif trainee.average_score >= 6 %}warning{% else %}danger{% endif %}">
+                                {{ trainee.average_score }}/10
+                            </span>
+                        </td>
+                        <td>{{ trainee.performance_scores|length }}</td>
+                        <td>
+                            <a href="{{ url_for('trainee_performance', trainee_id=trainee._id) }}" class="btn btn-sm btn-info">View Performance</a>
+                            <a href="{{ url_for('evaluate_trainee', trainee_id=trainee._id) }}" class="btn btn-sm btn-primary">Evaluate</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
